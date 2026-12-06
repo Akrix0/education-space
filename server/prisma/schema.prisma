@@ -1,0 +1,93 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  STUDENT
+}
+
+model Group {
+  id                   String           @id @default(uuid())
+  name                 String           @unique
+  allowMaterialsView   Boolean          @default(true)
+  allowStudentMessages Boolean          @default(true)
+  createdAt            DateTime         @default(now())
+  users                User[]
+  lessons              Lesson[]
+  messages             StudentMessage[]
+}
+
+model User {
+  id           String           @id @default(uuid())
+  username     String           @unique
+  passwordHash String
+  displayName  String
+  role         Role             @default(STUDENT)
+  groupId      String?
+  group        Group?           @relation(fields: [groupId], references: [id], onDelete: SetNull)
+  messages     StudentMessage[]
+  createdAt    DateTime         @default(now())
+}
+
+model Lesson {
+  id             String       @id @default(uuid())
+  groupId        String
+  group          Group        @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  title          String
+  orderIndex     Int          @default(0)
+  theoryMarkdown String       @default("")
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  tasks          Task[]
+  attachments    Attachment[]
+}
+
+model Task {
+  id           String       @id @default(uuid())
+  lessonId     String
+  lesson       Lesson       @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  numberLabel  String
+  title        String?
+  description  String?
+  codeSnippet  String?
+  isCompleted  Boolean      @default(false)
+  teacherNotes String?
+  orderIndex   Int          @default(0)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  attachments  Attachment[]
+}
+
+model Attachment {
+  id         String   @id @default(uuid())
+  lessonId   String?
+  lesson     Lesson?  @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  taskId     String?
+  task       Task?    @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  fileName   String
+  fileSize   Int
+  mimeType   String   @default("application/octet-stream")
+  storageKey String
+  createdAt  DateTime @default(now())
+}
+
+model StudentMessage {
+  id          String   @id @default(uuid())
+  groupId     String
+  group       Group    @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  studentId   String
+  student     User     @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  textContent String?
+  fileName    String?
+  fileSize    Int?
+  mimeType    String?
+  storageKey  String?
+  isRead      Boolean  @default(false)
+  createdAt   DateTime @default(now())
+}
