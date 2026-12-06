@@ -1,0 +1,45 @@
+databases:
+  - name: education-space-db
+    plan: free
+    databaseName: education_space
+    user: education_space_user
+
+services:
+  - type: web
+    name: education-space
+    env: node
+    plan: free
+    buildCommand: npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: education-space-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: STORAGE_PROVIDER
+        value: local
+      - key: UPLOAD_DIR
+        value: ./uploads
+      - key: ADMIN_USERNAME
+        value: admin
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ADMIN_DISPLAY_NAME
+        value: Викладач
+      # Для постійного зберігання файлів у Cloudflare R2 / S3 змініть STORAGE_PROVIDER на "s3"
+      # та розкоментуйте змінні нижче:
+      # - key: S3_ENDPOINT
+      #   sync: false
+      # - key: S3_REGION
+      #   value: auto
+      # - key: S3_BUCKET
+      #   sync: false
+      # - key: S3_ACCESS_KEY_ID
+      #   sync: false
+      # - key: S3_SECRET_ACCESS_KEY
+      #   sync: false
