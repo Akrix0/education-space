@@ -4,5 +4,7 @@ server/uploads/
 .env
 server/.env
 client/.env
+server/prisma/seed.ts
+server/prisma/seed*.json
 *.log
 .DS_Store
