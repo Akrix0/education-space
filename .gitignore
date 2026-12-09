@@ -1,6 +1,7 @@
 node_modules/
 dist/
 server/uploads/
+server/backup/
 .env
 server/.env
 client/.env
