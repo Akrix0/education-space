@@ -15,6 +15,7 @@ import lessonsRouter from './routes/lessons.routes';
 import messagesRouter from './routes/messages.routes';
 import tasksRouter from './routes/tasks.routes';
 import usersRouter from './routes/users.routes';
+import { maxUploadMb } from './services/storage.service';
 
 const app = express();
 const port = Number(process.env.PORT) || 4000;
@@ -62,7 +63,7 @@ app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
       error: 'UPLOAD_ERROR',
       message:
         err.code === 'LIMIT_FILE_SIZE'
-          ? 'Файл завеликий. Максимальний розмір — 50 МБ.'
+          ? `Файл завеликий. Максимальний розмір — ${maxUploadMb} МБ.`
           : err.message,
     });
     return;

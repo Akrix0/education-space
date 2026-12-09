@@ -91,3 +91,10 @@ model StudentMessage {
   isRead      Boolean  @default(false)
   createdAt   DateTime @default(now())
 }
+
+model StoredFile {
+  key       String   @id
+  data      Bytes
+  mimeType  String   @default("application/octet-stream")
+  createdAt DateTime @default(now())
+}

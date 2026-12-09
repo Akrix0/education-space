@@ -7,6 +7,7 @@ import {
   PutObjectCommand,
   S3Client,
 } from '@aws-sdk/client-s3';
+import { prisma } from '../lib/prisma';
 
 export interface StorageProvider {
   save(buffer: Buffer, originalName: string, mimeType: string): Promise<string>;
@@ -118,11 +119,60 @@ class S3StorageProvider implements StorageProvider {
   }
 }
 
+class DatabaseStorageProvider implements StorageProvider {
+  async save(buffer: Buffer, originalName: string, mimeType: string): Promise<string> {
+    const key = buildStorageKey(originalName);
+    await prisma.storedFile.create({
+      data: {
+        key,
+        data: new Uint8Array(buffer),
+        mimeType: mimeType || 'application/octet-stream',
+      },
+    });
+    return key;
+  }
+
+  async get(storageKey: string): Promise<Buffer> {
+    const record = await prisma.storedFile.findUnique({
+      where: { key: storageKey },
+      select: { data: true },
+    });
+
+    if (!record) {
+      throw new Error('Файл не знайдено у сховищі бази даних.');
+    }
+
+    return Buffer.from(record.data);
+  }
+
+  async delete(storageKey: string): Promise<void> {
+    await prisma.storedFile.deleteMany({
+      where: { key: storageKey },
+    });
+  }
+}
+
+const activeStorageProviderName = (process.env.STORAGE_PROVIDER || 'local').toLowerCase();
+
+const parsedMaxMb = Number(process.env.MAX_UPLOAD_MB);
+export const maxUploadMb =
+  Number.isFinite(parsedMaxMb) && parsedMaxMb > 0
+    ? parsedMaxMb
+    : activeStorageProviderName === 'db'
+      ? 10
+      : 50;
+
+export const maxUploadFileSizeBytes = maxUploadMb * 1024 * 1024;
+
 function createStorageProvider(): StorageProvider {
-  const provider = (process.env.STORAGE_PROVIDER || 'local').toLowerCase();
+  const provider = activeStorageProviderName;
   const bucket = process.env.S3_BUCKET;
   const accessKeyId = process.env.S3_ACCESS_KEY_ID;
   const secretAccessKey = process.env.S3_SECRET_ACCESS_KEY;
+
+  if (provider === 'db') {
+    return new DatabaseStorageProvider();
+  }
 
   if (provider === 's3' && bucket && accessKeyId && secretAccessKey) {
     return new S3StorageProvider({

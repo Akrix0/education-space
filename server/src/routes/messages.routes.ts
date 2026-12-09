@@ -5,12 +5,12 @@ import { z } from 'zod';
 import { prisma } from '../lib/prisma';
 import { contentDispositionHeader, decodeUploadFilename } from '../lib/filename';
 import { requireAdmin, requireAuth, requireStudentMessages } from '../middleware/auth';
-import { storageService } from '../services/storage.service';
+import { maxUploadFileSizeBytes, storageService } from '../services/storage.service';
 
 const router = Router();
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 50 * 1024 * 1024 },
+  limits: { fileSize: maxUploadFileSizeBytes },
 });
 
 const readSchema = z.object({
