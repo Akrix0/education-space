@@ -6,6 +6,8 @@ import {
   Edit3,
   FileText,
   Lock,
+  PanelLeftClose,
+  PanelLeftOpen,
   Paperclip,
   Plus,
   RefreshCw,
@@ -35,6 +37,9 @@ export default function GroupPage() {
   const [selectedLessonId, setSelectedLessonId] = useState<string>('');
   const [loading, setLoading] = useState(true);
   const [materialsLocked, setMaterialsLocked] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 1024 : true,
+  );
   const [error, setError] = useState<string | null>(null);
 
   // Admin lesson creation/editing states
@@ -278,6 +283,16 @@ export default function GroupPage() {
             </div>
 
             <div className="row-wrap">
+              {!materialsLocked && !loading && (
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => setSidebarOpen((prev) => !prev)}
+                >
+                  {sidebarOpen ? <PanelLeftClose size={15} /> : <PanelLeftOpen size={15} />}
+                  <span>{sidebarOpen ? 'Сховати уроки' : 'Показати уроки'}</span>
+                </button>
+              )}
               <Link to={`/group/${groupId}/notes`} className="btn btn-secondary btn-sm">
                 <FileText size={15} />
                 <span>Всі конспекти</span>
@@ -345,9 +360,10 @@ export default function GroupPage() {
             </div>
           </div>
         ) : (
-          <div className="workspace-grid">
+          <div className={`workspace-grid ${sidebarOpen ? '' : 'sidebar-hidden'}`}>
             {/* Lessons Sidebar */}
-            <aside className="card stack-sm">
+            {sidebarOpen && (
+            <aside className="card stack-sm sidebar-sticky">
               <div className="row-between">
                 <h2 className="card-title">Уроки / Теми</h2>
                 {isAdmin && (
@@ -410,6 +426,7 @@ export default function GroupPage() {
                 </div>
               )}
             </aside>
+            )}
 
             {/* Selected Lesson Content */}
             <section className="stack-lg">

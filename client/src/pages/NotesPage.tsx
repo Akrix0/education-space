@@ -1,6 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Edit3, FileText, Lock, RefreshCw, Search } from 'lucide-react';
+import {
+  ArrowLeft,
+  Edit3,
+  FileText,
+  Lock,
+  PanelLeftClose,
+  PanelLeftOpen,
+  RefreshCw,
+  Search,
+} from 'lucide-react';
 import { ApiError, api } from '../api/client';
 import Layout from '../components/Layout';
 import MarkdownEditor from '../components/MarkdownEditor';
@@ -16,6 +25,10 @@ export default function NotesPage() {
   const [group, setGroup] = useState<Group | null>(null);
   const [lessons, setLessons] = useState<Lesson[]>([]);
   const [search, setSearch] = useState('');
+  const [selectedLessonId, setSelectedLessonId] = useState<string>('all');
+  const [sidebarOpen, setSidebarOpen] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 1024 : true,
+  );
   const [editingLessonId, setEditingLessonId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [locked, setLocked] = useState(false);
@@ -64,6 +77,11 @@ export default function NotesPage() {
     );
   }, [lessons, search]);
 
+  const visibleLessons = useMemo(() => {
+    if (selectedLessonId === 'all') return filteredLessons;
+    return filteredLessons.filter((l) => l.id === selectedLessonId);
+  }, [filteredLessons, selectedLessonId]);
+
   const handleSaveMarkdown = async (lessonId: string, theoryMarkdown: string) => {
     const updated = await api.lessons.update(lessonId, { theoryMarkdown });
     setLessons((prev) => prev.map((l) => (l.id === lessonId ? updated : l)));
@@ -96,6 +114,16 @@ export default function NotesPage() {
           </div>
 
           <div className="row-wrap">
+            {!locked && !loading && (
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => setSidebarOpen((prev) => !prev)}
+              >
+                {sidebarOpen ? <PanelLeftClose size={15} /> : <PanelLeftOpen size={15} />}
+                <span>{sidebarOpen ? 'Сховати зміст' : 'Показати зміст'}</span>
+              </button>
+            )}
             <Link to={`/group/${groupId}`} className="btn btn-secondary btn-sm">
               <ArrowLeft size={15} />
               <span>До уроків і завдань</span>
@@ -104,6 +132,7 @@ export default function NotesPage() {
               type="button"
               className="btn btn-ghost btn-sm"
               onClick={() => void handleRefresh()}
+              title="Оновити"
             >
               <RefreshCw size={15} />
             </button>
@@ -131,55 +160,65 @@ export default function NotesPage() {
             </div>
           </div>
         ) : (
-          <div className="workspace-grid">
-            <aside className="card stack-sm" style={{ position: 'sticky', top: '4.75rem' }}>
-              <div style={{ position: 'relative' }}>
-                <Search
-                  size={15}
-                  style={{
-                    position: 'absolute',
-                    left: '0.7rem',
-                    top: '50%',
-                    transform: 'translateY(-50%)',
-                    color: 'var(--text-light)',
-                  }}
-                />
-                <input
-                  className="input"
-                  style={{ paddingLeft: '2.1rem' }}
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Пошук по конспектах..."
-                />
-              </div>
+          <div className={`workspace-grid ${sidebarOpen ? '' : 'sidebar-hidden'}`}>
+            {sidebarOpen && (
+              <aside className="card stack-sm sidebar-sticky">
+                <div style={{ position: 'relative' }}>
+                  <Search
+                    size={15}
+                    style={{
+                      position: 'absolute',
+                      left: '0.7rem',
+                      top: '50%',
+                      transform: 'translateY(-50%)',
+                      color: 'var(--text-light)',
+                    }}
+                  />
+                  <input
+                    className="input"
+                    style={{ paddingLeft: '2.1rem' }}
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder="Пошук по конспектах..."
+                  />
+                </div>
 
-              <div className="lesson-list">
-                {filteredLessons.length === 0 ? (
-                  <p className="muted-text">Нічого не знайдено.</p>
-                ) : (
-                  filteredLessons.map((lesson) => (
-                    <a
-                      key={lesson.id}
-                      href={`#note-${lesson.id}`}
-                      className="lesson-item"
-                      style={{ textDecoration: 'none' }}
-                    >
-                      <span>{lesson.title}</span>
-                    </a>
-                  ))
-                )}
-              </div>
-            </aside>
+                <div className="lesson-list">
+                  <button
+                    type="button"
+                    className={`lesson-item ${selectedLessonId === 'all' ? 'active' : ''}`}
+                    onClick={() => setSelectedLessonId('all')}
+                  >
+                    <span>Усі конспекти ({filteredLessons.length})</span>
+                  </button>
+
+                  {filteredLessons.length === 0 ? (
+                    <p className="muted-text">Нічого не знайдено.</p>
+                  ) : (
+                    filteredLessons.map((lesson) => (
+                      <button
+                        key={lesson.id}
+                        type="button"
+                        className={`lesson-item ${selectedLessonId === lesson.id ? 'active' : ''}`}
+                        onClick={() => setSelectedLessonId(lesson.id)}
+                      >
+                        <span>{lesson.title}</span>
+                      </button>
+                    ))
+                  )}
+                </div>
+              </aside>
+            )}
 
             <section className="stack-lg">
-              {filteredLessons.length === 0 ? (
+              {visibleLessons.length === 0 ? (
                 <div className="card">
                   <p className="muted-text" style={{ margin: 0 }}>
                     Конспекти відсутні.
                   </p>
                 </div>
               ) : (
-                filteredLessons.map((lesson) => (
+                visibleLessons.map((lesson) => (
                   <article key={lesson.id} id={`note-${lesson.id}`} className="card stack-md">
                     <div className="row-between">
                       <h2 style={{ margin: 0, fontSize: '1.15rem' }}>{lesson.title}</h2>

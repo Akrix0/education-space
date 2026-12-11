@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { GraduationCap, LogIn } from 'lucide-react';
+import { GraduationCap, LogIn, Moon, Sun } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 
 export default function LoginPage() {
   const { user, login } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -41,7 +43,17 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="login-page">
+    <div className="login-page" style={{ position: 'relative' }}>
+      <button
+        type="button"
+        className="btn btn-secondary btn-sm"
+        style={{ position: 'absolute', top: '1rem', right: '1rem' }}
+        onClick={toggleTheme}
+        title={theme === 'dark' ? 'Увімкнути світлу тему' : 'Увімкнути темну тему'}
+      >
+        {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+        <span>{theme === 'dark' ? 'Світла тема' : 'Темна тема'}</span>
+      </button>
       <div className="login-card stack-md">
         <div className="stack-sm" style={{ alignItems: 'center', textAlign: 'center' }}>
           <span className="brand-icon" style={{ width: 46, height: 46 }}>

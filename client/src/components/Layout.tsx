@@ -1,7 +1,8 @@
 import React from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
-import { BookOpen, FileText, GraduationCap, LogOut, Shield } from 'lucide-react';
+import { BookOpen, FileText, GraduationCap, LogOut, Moon, Shield, Sun } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 
 interface LayoutProps {
   activeGroupId?: string;
@@ -10,6 +11,7 @@ interface LayoutProps {
 
 export default function Layout({ activeGroupId, children }: LayoutProps) {
   const { user, logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
 
   const targetGroupId = activeGroupId || user?.groupId || '';
@@ -61,20 +63,32 @@ export default function Layout({ activeGroupId, children }: LayoutProps) {
             )}
           </nav>
 
-          {user && (
-            <div className="topbar-user">
-              <div className="user-pill">
-                <strong>{user.displayName}</strong>
-                <span className="badge badge-neutral">
-                  {user.role === 'ADMIN' ? 'Викладач' : user.group?.name || 'Учень'}
-                </span>
-              </div>
-              <button type="button" className="btn btn-ghost btn-sm" onClick={handleLogout}>
-                <LogOut size={16} />
-                <span>Вийти</span>
-              </button>
-            </div>
-          )}
+          <div className="topbar-user">
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              onClick={toggleTheme}
+              title={theme === 'dark' ? 'Увімкнути світлу тему' : 'Увімкнути темну тему'}
+              aria-label="Перемкнути тему"
+            >
+              {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+            </button>
+
+            {user && (
+              <>
+                <div className="user-pill">
+                  <strong>{user.displayName}</strong>
+                  <span className="badge badge-neutral">
+                    {user.role === 'ADMIN' ? 'Викладач' : user.group?.name || 'Учень'}
+                  </span>
+                </div>
+                <button type="button" className="btn btn-ghost btn-sm" onClick={handleLogout}>
+                  <LogOut size={16} />
+                  <span>Вийти</span>
+                </button>
+              </>
+            )}
+          </div>
         </div>
       </header>
 
