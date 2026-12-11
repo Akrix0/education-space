@@ -1,5 +1,7 @@
 export type Role = 'ADMIN' | 'STUDENT';
 
+export type LessonStatus = 'NOT_COMPLETED' | 'COMPLETED' | 'REPEAT';
+
 export interface GroupSummary {
   id: string;
   name: string;
@@ -58,6 +60,7 @@ export interface Lesson {
   title: string;
   orderIndex: number;
   theoryMarkdown: string;
+  status: LessonStatus;
   createdAt: string;
   updatedAt: string;
   attachments: Attachment[];

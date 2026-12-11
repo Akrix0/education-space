@@ -12,6 +12,12 @@ enum Role {
   STUDENT
 }
 
+enum LessonStatus {
+  NOT_COMPLETED
+  COMPLETED
+  REPEAT
+}
+
 model Group {
   id                   String           @id @default(uuid())
   name                 String           @unique
@@ -42,6 +48,7 @@ model Lesson {
   title          String
   orderIndex     Int          @default(0)
   theoryMarkdown String       @default("")
+  status         LessonStatus @default(NOT_COMPLETED)
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
   tasks          Task[]

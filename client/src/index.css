@@ -660,6 +660,88 @@ select {
   font-weight: 600;
 }
 
+.lesson-item--completed {
+  opacity: 0.56;
+  color: var(--text-light);
+}
+
+.lesson-item--completed:hover {
+  opacity: 0.85;
+}
+
+.lesson-item--completed.active {
+  opacity: 1;
+  background: var(--surface-muted);
+  border-color: var(--border-strong);
+  color: var(--text-muted);
+}
+
+.lesson-item--repeat {
+  border-color: var(--warning-border);
+  background: var(--warning-soft);
+}
+
+.lesson-item--repeat.active {
+  border-color: var(--warning);
+  color: var(--warning-text);
+}
+
+.lesson-card--completed {
+  opacity: 0.78;
+}
+
+.lesson-card--repeat {
+  border-left: 4px solid var(--warning);
+}
+
+.status-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  background: var(--surface-muted);
+  padding: 0.22rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.status-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  padding: 0.28rem 0.6rem;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.status-pill-btn:hover {
+  color: var(--text);
+}
+
+.status-pill-btn.active-not-completed {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+}
+
+.status-pill-btn.active-completed {
+  background: var(--success-soft);
+  color: var(--success);
+  font-weight: 600;
+}
+
+.status-pill-btn.active-repeat {
+  background: var(--warning-soft);
+  color: var(--warning-text);
+  font-weight: 600;
+}
+
 /* File dropzone & attachments */
 .dropzone {
   border: 2px dashed var(--border-strong);

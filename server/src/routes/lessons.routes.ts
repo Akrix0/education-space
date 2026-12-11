@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { LessonStatus } from '@prisma/client';
 import multer from 'multer';
 import { z } from 'zod';
 import { prisma } from '../lib/prisma';
@@ -20,12 +21,14 @@ const createLessonSchema = z.object({
   title: z.string().trim().min(1, 'Вкажіть назву уроку').max(200),
   orderIndex: z.number().int().optional(),
   theoryMarkdown: z.string().optional().default(''),
+  status: z.nativeEnum(LessonStatus).optional().default(LessonStatus.NOT_COMPLETED),
 });
 
 const updateLessonSchema = z.object({
   title: z.string().trim().min(1, 'Назва уроку не може бути порожньою').max(200).optional(),
   orderIndex: z.number().int().optional(),
   theoryMarkdown: z.string().optional(),
+  status: z.nativeEnum(LessonStatus).optional(),
 });
 
 router.get('/groups/:groupId/lessons', requireAuth, async (req, res, next) => {
@@ -92,6 +95,7 @@ router.post('/groups/:groupId/lessons', requireAuth, requireAdmin, async (req, r
         title: data.title,
         orderIndex,
         theoryMarkdown: data.theoryMarkdown,
+        status: data.status,
       },
       include: {
         attachments: true,

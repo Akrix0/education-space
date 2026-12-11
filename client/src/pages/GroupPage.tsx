@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   BookOpen,
+  CheckCircle2,
+  Circle,
   Download,
   Edit3,
   FileText,
@@ -11,6 +13,7 @@ import {
   Paperclip,
   Plus,
   RefreshCw,
+  RotateCcw,
   Send,
   Trash2,
 } from 'lucide-react';
@@ -23,7 +26,7 @@ import MarkdownViewer from '../components/MarkdownViewer';
 import StudentMessageModal from '../components/StudentMessageModal';
 import TaskCard from '../components/TaskCard';
 import { useAuth } from '../context/AuthContext';
-import type { Group, Lesson, Task } from '../types';
+import type { Group, Lesson, LessonStatus, Task } from '../types';
 
 export default function GroupPage() {
   const { groupId = '' } = useParams();
@@ -128,6 +131,15 @@ export default function GroupPage() {
       setShowNewLessonForm(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Не вдалося створити урок.');
+    }
+  };
+
+  const handleChangeLessonStatus = async (lessonId: string, status: LessonStatus) => {
+    try {
+      const updated = await api.lessons.update(lessonId, { status });
+      updateLessonInState(updated);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Не вдалося оновити статус уроку.');
     }
   };
 
@@ -406,23 +418,51 @@ export default function GroupPage() {
                 <p className="muted-text">Уроків поки що немає.</p>
               ) : (
                 <div className="lesson-list">
-                  {lessons.map((lesson) => (
-                    <button
-                      key={lesson.id}
-                      type="button"
-                      className={`lesson-item ${lesson.id === selectedLessonId ? 'active' : ''}`}
-                      onClick={() => {
-                        setSelectedLessonId(lesson.id);
-                        setEditingMarkdown(false);
-                        setEditingLessonTitle(false);
-                      }}
-                    >
-                      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                        {lesson.title}
-                      </span>
-                      <span className="badge badge-neutral">{lesson.tasks.length}</span>
-                    </button>
-                  ))}
+                  {lessons.map((lesson) => {
+                    const statusClass =
+                      lesson.status === 'COMPLETED'
+                        ? 'lesson-item--completed'
+                        : lesson.status === 'REPEAT'
+                          ? 'lesson-item--repeat'
+                          : '';
+                    return (
+                      <button
+                        key={lesson.id}
+                        type="button"
+                        className={`lesson-item ${statusClass} ${lesson.id === selectedLessonId ? 'active' : ''}`}
+                        onClick={() => {
+                          setSelectedLessonId(lesson.id);
+                          setEditingMarkdown(false);
+                          setEditingLessonTitle(false);
+                        }}
+                      >
+                        <span
+                          className="row-wrap"
+                          style={{ gap: '0.45rem', flexWrap: 'nowrap', minWidth: 0, flex: 1 }}
+                        >
+                          {lesson.status === 'COMPLETED' ? (
+                            <CheckCircle2 size={14} color="var(--success)" style={{ flexShrink: 0 }} />
+                          ) : lesson.status === 'REPEAT' ? (
+                            <RotateCcw size={14} color="var(--warning)" style={{ flexShrink: 0 }} />
+                          ) : (
+                            <Circle size={14} color="var(--text-light)" style={{ flexShrink: 0 }} />
+                          )}
+                          <span
+                            style={{
+                              overflow: 'hidden',
+                              textOverflow: 'ellipsis',
+                              whiteSpace: 'nowrap',
+                            }}
+                          >
+                            {lesson.title}
+                          </span>
+                        </span>
+                        <span className="badge badge-neutral" style={{ flexShrink: 0 }}>
+                          {lesson.tasks.length}
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
               )}
             </aside>
@@ -467,11 +507,49 @@ export default function GroupPage() {
                         <div className="row-wrap">
                           <BookOpen size={20} color="var(--primary)" />
                           <h2 style={{ margin: 0, fontSize: '1.2rem' }}>{selectedLesson.title}</h2>
+                          {selectedLesson.status === 'COMPLETED' && (
+                            <span className="badge badge-success">
+                              <CheckCircle2 size={13} />
+                              <span>Пройдено</span>
+                            </span>
+                          )}
+                          {selectedLesson.status === 'REPEAT' && (
+                            <span className="badge badge-warning">
+                              <RotateCcw size={13} />
+                              <span>Повторно</span>
+                            </span>
+                          )}
                         </div>
                       )}
 
                       {isAdmin && (
                         <div className="row-wrap">
+                          <div className="status-pills" role="group" aria-label="Статус уроку">
+                            <button
+                              type="button"
+                              className={`status-pill-btn ${selectedLesson.status === 'NOT_COMPLETED' ? 'active-not-completed' : ''}`}
+                              onClick={() => void handleChangeLessonStatus(selectedLesson.id, 'NOT_COMPLETED')}
+                            >
+                              <Circle size={13} />
+                              <span>Не пройдено</span>
+                            </button>
+                            <button
+                              type="button"
+                              className={`status-pill-btn ${selectedLesson.status === 'COMPLETED' ? 'active-completed' : ''}`}
+                              onClick={() => void handleChangeLessonStatus(selectedLesson.id, 'COMPLETED')}
+                            >
+                              <CheckCircle2 size={13} />
+                              <span>Пройдено</span>
+                            </button>
+                            <button
+                              type="button"
+                              className={`status-pill-btn ${selectedLesson.status === 'REPEAT' ? 'active-repeat' : ''}`}
+                              onClick={() => void handleChangeLessonStatus(selectedLesson.id, 'REPEAT')}
+                            >
+                              <RotateCcw size={13} />
+                              <span>Повторно</span>
+                            </button>
+                          </div>
                           <button
                             type="button"
                             className="btn btn-secondary btn-sm"

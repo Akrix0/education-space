@@ -1,4 +1,4 @@
-import type { Attachment, Group, Lesson, Role, StudentMessage, Task, User } from '../types';
+import type { Attachment, Group, Lesson, LessonStatus, Role, StudentMessage, Task, User } from '../types';
 
 const TOKEN_STORAGE_KEY = 'education_space_token';
 
@@ -173,14 +173,17 @@ export const api = {
 
   lessons: {
     listByGroup: (groupId: string) => apiFetch<Lesson[]>(`/api/groups/${groupId}/lessons`),
-    create: (groupId: string, data: { title: string; orderIndex?: number; theoryMarkdown?: string }) =>
+    create: (
+      groupId: string,
+      data: { title: string; orderIndex?: number; theoryMarkdown?: string; status?: LessonStatus },
+    ) =>
       apiFetch<Lesson>(`/api/groups/${groupId}/lessons`, {
         method: 'POST',
         body: JSON.stringify(data),
       }),
     update: (
       lessonId: string,
-      data: { title?: string; orderIndex?: number; theoryMarkdown?: string },
+      data: { title?: string; orderIndex?: number; theoryMarkdown?: string; status?: LessonStatus },
     ) =>
       apiFetch<Lesson>(`/api/lessons/${lessonId}`, {
         method: 'PATCH',

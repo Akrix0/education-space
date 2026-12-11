@@ -2,12 +2,15 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
+  CheckCircle2,
+  Circle,
   Edit3,
   FileText,
   Lock,
   PanelLeftClose,
   PanelLeftOpen,
   RefreshCw,
+  RotateCcw,
   Search,
 } from 'lucide-react';
 import { ApiError, api } from '../api/client';
@@ -195,16 +198,38 @@ export default function NotesPage() {
                   {filteredLessons.length === 0 ? (
                     <p className="muted-text">Нічого не знайдено.</p>
                   ) : (
-                    filteredLessons.map((lesson) => (
-                      <button
-                        key={lesson.id}
-                        type="button"
-                        className={`lesson-item ${selectedLessonId === lesson.id ? 'active' : ''}`}
-                        onClick={() => setSelectedLessonId(lesson.id)}
-                      >
-                        <span>{lesson.title}</span>
-                      </button>
-                    ))
+                    filteredLessons.map((lesson) => {
+                      const statusClass =
+                        lesson.status === 'COMPLETED'
+                          ? 'lesson-item--completed'
+                          : lesson.status === 'REPEAT'
+                            ? 'lesson-item--repeat'
+                            : '';
+                      return (
+                        <button
+                          key={lesson.id}
+                          type="button"
+                          className={`lesson-item ${statusClass} ${selectedLessonId === lesson.id ? 'active' : ''}`}
+                          onClick={() => setSelectedLessonId(lesson.id)}
+                        >
+                          <span
+                            className="row-wrap"
+                            style={{ gap: '0.45rem', flexWrap: 'nowrap', minWidth: 0 }}
+                          >
+                            {lesson.status === 'COMPLETED' ? (
+                              <CheckCircle2 size={14} color="var(--success)" style={{ flexShrink: 0 }} />
+                            ) : lesson.status === 'REPEAT' ? (
+                              <RotateCcw size={14} color="var(--warning)" style={{ flexShrink: 0 }} />
+                            ) : (
+                              <Circle size={14} color="var(--text-light)" style={{ flexShrink: 0 }} />
+                            )}
+                            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                              {lesson.title}
+                            </span>
+                          </span>
+                        </button>
+                      );
+                    })
                   )}
                 </div>
               </aside>
@@ -219,9 +244,33 @@ export default function NotesPage() {
                 </div>
               ) : (
                 visibleLessons.map((lesson) => (
-                  <article key={lesson.id} id={`note-${lesson.id}`} className="card stack-md">
+                  <article
+                    key={lesson.id}
+                    id={`note-${lesson.id}`}
+                    className={`card stack-md ${
+                      lesson.status === 'COMPLETED'
+                        ? 'lesson-card--completed'
+                        : lesson.status === 'REPEAT'
+                          ? 'lesson-card--repeat'
+                          : ''
+                    }`}
+                  >
                     <div className="row-between">
-                      <h2 style={{ margin: 0, fontSize: '1.15rem' }}>{lesson.title}</h2>
+                      <div className="row-wrap">
+                        <h2 style={{ margin: 0, fontSize: '1.15rem' }}>{lesson.title}</h2>
+                        {lesson.status === 'COMPLETED' && (
+                          <span className="badge badge-success">
+                            <CheckCircle2 size={13} />
+                            <span>Пройдено</span>
+                          </span>
+                        )}
+                        {lesson.status === 'REPEAT' && (
+                          <span className="badge badge-warning">
+                            <RotateCcw size={13} />
+                            <span>Повторно</span>
+                          </span>
+                        )}
+                      </div>
                       {isAdmin && (
                         <button
                           type="button"
